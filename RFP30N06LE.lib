@@ -1,0 +1,81 @@
+* RFP30N06LE N-Channel Logic Level MOSFET Model
+* Fairchild Semiconductor / ON Semiconductor
+* 60V, 30A, Logic Level N-Channel MOSFET
+*
+.SUBCKT RFP30N06LE 1 2 3
+* Pins: 1=Drain, 2=Gate, 3=Source
+*
+* MOSFET Model
+M1 1 2 3 3 RFP30N06LE_NMOS
+*
+* Gate-Source Capacitance
+Cgs 2 3 1200p
+*
+* Gate-Drain Capacitance  
+Cgd 2 1 400p
+*
+* Drain-Source Capacitance
+Cds 1 3 300p
+*
+* Body Diode
+D1 3 1 RFP30N06LE_DIODE
+*
+* NMOS Model Parameters
+.MODEL RFP30N06LE_NMOS NMOS(
++ LEVEL=3
++ VTO=2.5
++ KP=15
++ GAMMA=0
++ PHI=0.6
++ LAMBDA=0.01
++ RD=0.047
++ RS=0.01
++ CBD=300p
++ CBS=300p
++ IS=1e-14
++ PB=0.8
++ CGSO=400p
++ CGDO=100p
++ CGBO=200p
++ RSH=0
++ CJ=300p
++ MJ=0.5
++ CJSW=200p
++ MJSW=0.33
++ JS=1e-8
++ TOX=100n
++ NSUB=1e15
++ NSS=1e10
++ NFS=1e11
++ TPG=1
++ XJ=0.15u
++ LD=0.2u
++ UO=600
++ UCRIT=1e4
++ UEXP=0.1
++ VMAX=1e5
++ NEFF=1
++ KF=1e-27
++ AF=1
++ FC=0.5
++ TNOM=27)
+*
+* Body Diode Model
+.MODEL RFP30N06LE_DIODE D(
++ IS=1e-12
++ RS=0.1
++ N=1.2
++ TT=50n
++ CJO=300p
++ VJ=0.8
++ M=0.5
++ EG=1.11
++ XTI=3
++ KF=1e-15
++ AF=1
++ FC=0.5
++ BV=60
++ IBV=1e-4
++ TNOM=27)
+*
+.ENDS RFP30N06LE

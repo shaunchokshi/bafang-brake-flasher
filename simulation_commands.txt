@@ -1,0 +1,97 @@
+LTspice Simulation Commands for ATtiny85 Brake Flasher
+=====================================================
+
+1. BASIC TRANSIENT ANALYSIS
+---------------------------
+.tran 0 8 0 1m
+
+This runs an 8-second transient simulation with 1ms maximum timestep.
+You'll see two complete brake cycles (brake activates at t=1s and t=5s).
+
+2. DETAILED ANALYSIS WITH STARTUP
+---------------------------------
+.tran 0 10 0 0.1m startup
+
+This includes a longer simulation with finer timestep resolution and 
+includes the circuit startup transients.
+
+3. PARAMETRIC SWEEP (Optional)
+------------------------------
+.step param BRAKE_VOLTAGE 55 60 1
+.param BRAKE_VOLTAGE=57
+
+This sweeps the brake voltage from 55V to 60V to see threshold behavior.
+Add this parameter to the V_INPUT voltage source value.
+
+4. TEMPERATURE ANALYSIS (Optional)
+----------------------------------
+.temp 25 85
+.step temp list 25 85
+
+This analyzes circuit behavior at different temperatures.
+
+PLOTTING RECOMMENDATIONS
+========================
+
+Essential Plots:
+- V(VIN): Input voltage (38V/57V switching)
+- V(SENSE): Voltage divider output (2.9V/4.4V)
+- V(THRESHOLD): Digital threshold detection (0V/5V)
+- V(GATE_DRIVE): MOSFET gate drive signal
+- I(R_LAMP): Lamp current (shows flashing behavior)
+
+Additional Useful Plots:
+- V(FLASH_CTRL): Flash control signal
+- I(M_LOAD_SWITCH): MOSFET drain current
+- V(VCC_5V): 5V power rail stability
+
+MEASUREMENT COMMANDS
+===================
+
+Add these to measure key parameters:
+
+.meas tran lamp_current_avg AVG I(R_LAMP) FROM 1 TO 3
+.meas tran lamp_current_rms RMS I(R_LAMP) FROM 1 TO 3
+.meas tran flash_frequency PP V(GATE_DRIVE) FROM 1 TO 3
+.meas tran threshold_voltage FIND V(SENSE) WHEN V(THRESHOLD)=2.5
+
+EXPECTED RESULTS
+===============
+
+Time 0-1s: Running Mode
+- VIN = 38V
+- SENSE = 2.92V
+- THRESHOLD = 0V
+- GATE_DRIVE = 5V (constant)
+- Lamp current = steady ~2.5A
+
+Time 1-3s: Brake Mode  
+- VIN = 57V
+- SENSE = 4.38V
+- THRESHOLD = 5V
+- GATE_DRIVE = 0V/5V at 2Hz
+- Lamp current = pulsing 0A/2.5A at 2Hz
+
+Time 3-5s: Running Mode (repeat)
+Time 5-7s: Brake Mode (repeat)
+
+TROUBLESHOOTING
+==============
+
+If simulation doesn't converge:
+1. Add .options gmin=1e-12
+2. Add .options abstol=1e-12
+3. Reduce timestep: .tran 0 8 0 0.1m
+
+If MOSFET model not found:
+1. Ensure RFP30N06LE.lib is in same directory
+2. Add: .include RFP30N06LE.lib
+3. Or use built-in NMOS model temporarily
+
+PERFORMANCE OPTIMIZATION
+========================
+
+For faster simulation:
+.options plotwinsize=0
+.options numdgt=7
+.options reltol=1e-3
